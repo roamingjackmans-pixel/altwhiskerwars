@@ -29,9 +29,13 @@ function fresh() {
   };
 }
 
+// A FlashGames run (?flash=…) plays on a throwaway profile: the real one is never read or written.
+const FLASH = typeof window !== 'undefined' && !!(window.FlashRun && window.FlashRun.active);
+
 let P = load();
 
 function load() {
+  if (FLASH) return { ...fresh(), name: 'You', seenTutorial: true, tutorialDone: true };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
@@ -70,7 +74,7 @@ function migrate(p) {
   }
   return p;
 }
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* ignore */ } }
+export function save() { if (FLASH) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* ignore */ } }
 export function profile() { return P; }
 export function resetProfile() { P = fresh(); save(); }
 

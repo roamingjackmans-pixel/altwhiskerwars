@@ -16,11 +16,13 @@ const NEXT_SEND = ['ranks', 'flying', 'shortcut', 'toarms', 'bfg', 'barrier', 'w
 const HITS_ALL = ['frostring', 'slowmo', 'gohome', 'icerain'];
 
 export class AI {
-  constructor(game, idx, level = 'normal') {
+  /** rand: where its dice rolls come from (Math.random; a FlashGames run passes a seeded stream so everyone faces the same rival) */
+  constructor(game, idx, level = 'normal', rand = Math.random) {
     this.g = game;
     this.i = idx;
     this.L = AI_LEVELS[level] || AI_LEVELS.normal;
-    this.timer = 1.5 + Math.random();
+    this.rand = rand;
+    this.timer = 1.5 + this.rand();
     this.preferSource = -1;
     this.initIntel();
   }
@@ -125,7 +127,7 @@ export class AI {
       for (const o of this.track.values()) if (o.owner === s.owner && o.from === fb.id && t - o.born < 1.5) { tr.grp = o.grp; break; }
       this.check(tr, s, false);
     }
-    tr.grp = tr.grp || { guess: -1, roll: Math.random() };
+    tr.grp = tr.grp || { guess: -1, roll: this.rand() };
     if (!tr.cands.size) this.anchor(tr, s);
     return tr;
   }
@@ -199,7 +201,7 @@ export class AI {
     let eta = Infinity;
     for (const o of mine) { const c = tr.cands.get(o.b.id); eta = Math.min(eta, (c.len - c.prog) / spd); }
     if (G.roll >= (this.L.guess ?? 0.4) && eta > (this.L.panic ?? 2.5)) return null;   // wait and watch
-    let r = Math.random(), pick = odds[odds.length - 1].b;
+    let r = this.rand(), pick = odds[odds.length - 1].b;
     for (const o of odds) { r -= o.p; if (r <= 0) { pick = o.b; break; } }
     G.guess = pick.id;
     return pick;
@@ -218,7 +220,7 @@ export class AI {
     this.observe();
     this.timer -= dt;
     if (this.timer > 0) return;
-    this.timer = this.L.think * (0.75 + Math.random() * 0.5);
+    this.timer = this.L.think * (0.75 + this.rand() * 0.5);
     try { this.think(); } catch (e) { console.error('AI error', e); }
   }
 
@@ -229,7 +231,7 @@ export class AI {
     const g = this.g, me = this.i;
     const mine = g.buildings.filter(b => b.owner === me);
     if (!mine.length) return;
-    if (Math.random() < this.L.mistakes * 0.5) return; // daydreaming kitten
+    if (this.rand() < this.L.mistakes * 0.5) return; // daydreaming kitten
 
     // Incoming pressure per building, from where it BELIEVES each rival squad is going
     const add = (m, id, n) => m.set(id, (m.get(id) || 0) + n);
@@ -258,11 +260,11 @@ export class AI {
     }
     this.threatened = threatened;
 
-    if (Math.random() < this.L.spellUse) this.trySpells(mine);
+    if (this.rand() < this.L.spellUse) this.trySpells(mine);
     this.defend(mine);
-    if (Math.random() < this.L.upgrade) this.tryUpgrade(mine);
+    if (this.rand() < this.L.upgrade) this.tryUpgrade(mine);
     // never attack into a rival with more Purr Power unless clearly stronger: their buildings defend much better
-    if (Math.random() < 0.35 + this.L.aggression * 0.65) this.tryAttack(mine);
+    if (this.rand() < 0.35 + this.L.aggression * 0.65) this.tryAttack(mine);
   }
 
   reserve(b) { return 2 + (1 - this.L.aggression) * 6 + (this.isFront(b) ? 3 : 0); }
@@ -301,12 +303,12 @@ export class AI {
       if (cost != null && b.count >= cost + 4 + (this.isFront(b) ? 8 : 0)) { this.cmd({ k: 'up', b: b.id }); return; }
     }
     // occasionally build a forge / garden in the back line, or a tower up front, when rich
-    if (mine.length >= 4 && Math.random() < 0.25 * this.L.upgrade) {
+    if (mine.length >= 4 && this.rand() < 0.25 * this.L.upgrade) {
       const has = t => mine.some(b => b.type === t);
       const back = mine.filter(b => b.type === 'cottage' && b.level === 1 && !this.isFront(b) && b.count > 26);
       if (back.length && (!has('forge') || !has('garden'))) { this.cmd({ k: 'conv', b: back[0].id, to: !has('garden') ? 'garden' : 'forge' }); return; }
       const front = mine.filter(b => b.type === 'cottage' && b.level === 1 && this.isFront(b) && b.count > 30);
-      if (front.length && mine.filter(b => b.type === 'tower').length < 2 && Math.random() < 0.4) this.cmd({ k: 'conv', b: front[0].id, to: 'tower' });
+      if (front.length && mine.filter(b => b.type === 'tower').length < 2 && this.rand() < 0.4) this.cmd({ k: 'conv', b: front[0].id, to: 'tower' });
     }
   }
 
@@ -367,7 +369,7 @@ export class AI {
         const theirReinf = this.reinf.get(tg.id) || 0;
         const already = [...g.squads].filter(q => q.owner === me && q.to === tg.id).reduce((a, q) => a + q.count, 0);
         let need = ((this.est(tg) + prod + theirReinf) * def / atk) * (1.12 + (1 - aggr) * 0.35) + 2 + this.towerLoss(s.b, tg) - already;
-        if (Math.random() < this.L.mistakes) need *= 0.7;
+        if (this.rand() < this.L.mistakes) need *= 0.7;
         // cats already on the way (nearly) cover it: don't drip-feed tiny squads in after them
         if (already > 0 && need < 5) break;
         if (gathered >= need) {
@@ -380,7 +382,7 @@ export class AI {
     if (!options.length) return;
     for (const o of options) o.score = this.value(o.tg) / (o.need + o.maxD * 0.045);
     options.sort((a, b) => b.score - a.score);
-    const pick = Math.random() < this.L.mistakes ? options[Math.floor(Math.random() * options.length)] : options[0];
+    const pick = this.rand() < this.L.mistakes ? options[Math.floor(this.rand() * options.length)] : options[0];
 
     let remaining = pick.need * 1.05;
     for (const s of pick.used) {
@@ -398,7 +400,7 @@ export class AI {
     if (p.gcd > 0 || p.silenced > g.time) return false;
     const n = p.slots.length;
     const order = Array.from({ length: n }, (_, k) => k).sort((a, b) => b - a);   // big skills first
-    if (this.saveFor == null || Math.random() < 0.1) this.saveFor = Math.random() < 0.5 ? order[0] : -1;
+    if (this.saveFor == null || this.rand() < 0.1) this.saveFor = this.rand() < 0.5 ? order[0] : -1;
     for (const slot of order) {
       const sp = g.spell(me, slot);
       if (!sp || (p.cds[slot] > 0 && !sp.stolen)) continue;
@@ -489,7 +491,7 @@ export class AI {
         return b ? { b: b.id } : null;
       }
       case 'pods': {
-        const b = this.threatened[0] || (Math.random() < 0.4 ? maxBy(mine.filter(x => this.isFront(x)), x => -x.count) : null);
+        const b = this.threatened[0] || (this.rand() < 0.4 ? maxBy(mine.filter(x => this.isFront(x)), x => -x.count) : null);
         return b ? { b: b.id } : null;
       }
       case 'magnet': {
@@ -504,7 +506,7 @@ export class AI {
       }
       case 'prodshift': {
         if (mine.filter(x => x.type === 'cottage').length < 3) return null;
-        const b = threat() || (Math.random() < 0.3 ? maxBy(mine.filter(x => this.isFront(x) && !this.blocked(x)), x => x.count) : null);
+        const b = threat() || (this.rand() < 0.3 ? maxBy(mine.filter(x => this.isFront(x) && !this.blocked(x)), x => x.count) : null);
         return b ? { b: b.id, after: () => { this.preferSource = b.id; } } : null;
       }
       case 'goldpurr': case 'bloodpact': return this.threatened.length || g.squads.filter(s => s.owner === me && attacking(s)).reduce((a, s) => a + s.count, 0) >= 25 ? {} : null;

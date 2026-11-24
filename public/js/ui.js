@@ -1,7 +1,7 @@
 // Whisker Wars menus & screens.
 import {
   HEROES, heroById, CLANS, FURS, HATS, MAPS, MAP_BY_ID, THEMES, AI_LEVELS, CAMPAIGN, campaignSeed, ACHIEVEMENTS, BUILDINGS, EMOTES,
-  randomMap, teamColor, RULES, COINS, PURR, SKILL_MAX, skillAt, skillGain, skillUpgradeCost,
+  randomMap, teamColor, RULES, COINS, PURR, SKILL_MAX, skillAt, skillGain, skillUpgradeCost, AI_SKILL_LV, aiSkills, resolveMap,
 } from '../shared/data.js';
 import * as P from './profile.js';
 import { audio } from './audio.js';
@@ -361,9 +361,6 @@ function mapPicker(root, selected, onPick, opts = {}) {
     if (!opts.readonly) $$('.map-card', root).forEach(el => el.addEventListener('click', () => { selected = el.dataset.map; draw(); onPick(selected); }));
   };
   draw();
-}
-function resolveMap(id, seed) {
-  return id === 'random' ? randomMap(seed >>> 0) : structuredClone(MAP_BY_ID[id] || MAPS[0]);
 }
 
 // ---------------------------------------------------------------- SCREENS
@@ -1234,14 +1231,6 @@ SCREENS.practice = () => {
   drawRules();
   $('.start').onclick = () => playPractice();
 };
-/** computer cats get stronger skills on harder settings (and the campaign's boss levels) */
-const AI_SKILL_LV = { easy: 1, normal: 2, hard: 3, insane: 4, brutal: 5, mythic: 5, apex: 5 };
-function aiSkills(heroId, ai, boss = false) {
-  const h = heroById(heroId);
-  const base = AI_SKILL_LV[ai] || 1;
-  const lv = Math.min(SKILL_MAX, base + (boss ? 1 : 0));
-  return h ? Object.fromEntries(h.spells.map(s => [s.id, lv])) : {};
-}
 function aiName() { return ['Sir Hiss-a-lot', 'Lady Scratchington', 'Baron Von Floof', 'Count Clawdius', 'Duke Nibbles', 'Madame Mischief', 'Lord Snugglepuss'][Math.floor(Math.random() * 7)]; }
 function playPractice() {
   const p = P.profile();

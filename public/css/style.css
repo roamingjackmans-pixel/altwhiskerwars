@@ -788,3 +788,36 @@ table.stats td:not(:first-child), table.stats th { text-align: center; font-weig
 .pcard .away-tag { display: none; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: #3a2a48; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; z-index: 4; }
 .pcard.away .away-tag { display: block; }
 .pcard.away .portrait { filter: grayscale(.8) brightness(.8); }
+
+/* ---------- FlashGames run (?flash=…): level card, score chip, final score ---------- */
+.flash-layer { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.flash-intro { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: radial-gradient(ellipse, rgba(10,6,14,.25), rgba(6,4,10,.7)); transition: opacity .45s; }
+.flash-intro.out { opacity: 0; }
+.fi-card { background: var(--glass); border: 2px solid var(--pink); border-radius: 14px; box-shadow: 6px 6px 0 #000; padding: 16px 22px; max-width: min(560px, 94vw); text-align: center; animation: popIn .35s cubic-bezier(.2,1.5,.4,1); backdrop-filter: blur(3px); }
+.fi-k { font: 700 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--mint); }
+.fi-t { font: 400 clamp(26px, 6vw, 44px)/1.1 var(--display); color: #fff; text-shadow: 4px 4px 0 var(--pink-d), 7px 7px 0 #000; margin: 6px 0 8px; transform: rotate(-1.5deg); }
+.fi-v { font-size: 16px; }
+.fi-ai { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 8px; background: var(--cream2); font-size: 13px; }
+.fi-mods { margin-top: 12px; display: grid; gap: 6px; text-align: left; font-size: 14px; }
+.fi-mods > div { background: rgba(255,255,255,.06); border-left: 3px solid var(--mint); border-radius: 6px; padding: 5px 9px; }
+.fi-mods span { margin-right: 6px; }
+.fi-mods b { color: var(--mint); margin-right: 4px; }
+.flash-chip { display: flex; align-items: center; gap: 8px; background: var(--glass); border: 1.5px solid var(--pink); padding: 1px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+.flash-chip .fc-lv { color: var(--mint); }
+.flash-chip .fc-sc::before { content: '⚡ '; }
+.flash-chip .fc-mods { letter-spacing: 1px; }
+.flash-final { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(6,4,10,.72); pointer-events: auto; animation: fadeIn .4s; overflow: auto; }
+.ff-card { background: var(--cream); border: 2px solid var(--line); border-radius: 14px; box-shadow: 7px 7px 0 #000; padding: 18px 22px; width: min(520px, 94vw); text-align: center; }
+.ff-t { font: 400 clamp(28px, 7vw, 48px)/1.05 var(--display); color: var(--mint); text-shadow: 4px 4px 0 var(--pink), 7px 7px 0 #000; transform: rotate(-2deg); }
+.ff-s { font: 400 16px var(--marker); color: var(--ink2); margin: 8px 0 4px; }
+.ff-score { font: 400 clamp(44px, 12vw, 76px)/1 var(--display); color: #fff; text-shadow: 5px 5px 0 #000; margin: 6px 0; }
+.ff-d { font-size: 14px; color: var(--ink2); }
+.ff-rows { margin: 12px 0 4px; display: grid; gap: 3px; max-height: 34vh; overflow: auto; font-size: 13px; text-align: left; }
+.ff-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; background: var(--paper); border-radius: 6px; padding: 3px 8px; }
+.ff-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-st { color: var(--gold); letter-spacing: 1px; }
+.ff-row b { color: var(--mint); }
+.ff-mods { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: 13px; }
+.ff-mods span { background: var(--cream2); border-radius: 8px; padding: 2px 8px; }
+.hud.flash-run:not(.phone) .toasts { top: 102px; }
+.hud.flash-run:not(.phone) .targeting-hint { top: 98px; }

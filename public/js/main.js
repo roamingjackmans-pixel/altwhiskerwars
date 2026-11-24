@@ -2,13 +2,22 @@
 import { initUI, go, handleDeepLink, isBusy, currentScreen, offerUpdate } from './ui.js';
 import { audio } from './audio.js';
 import { fetchLatest, isNewer, alreadyTried, reloadTo, stripVersionParam, sinceLastCheck } from './update.js';
+import { startFlash } from './flash.js';
 
-const startSearch = location.search;   // kept so an update reload can keep a ?room= invite
+const startSearch = location.search;   // kept so an update reload can keep a ?room= invite (or a ?flash= run)
+// opened as a FlashGames run (?flash=…): no menus, sign-in or friends, straight into level 1
+const FLASH = !!(window.FlashRun && window.FlashRun.active);
 stripVersionParam();
 
 function boot(latest) {
   // an old copy of the game (cached by the browser): hop onto the newest build before anything starts
   if (isNewer(latest) && !alreadyTried(latest)) { reloadTo(latest, startSearch); return; }
+  if (FLASH) {
+    startFlash();
+    const loader = document.getElementById('loader');
+    if (loader) { loader.classList.add('done'); setTimeout(() => loader.remove(), 600); }
+    return;
+  }
   initUI();
   if (!handleDeepLink()) go('home');
   audio.music('menu');
@@ -31,7 +40,7 @@ Promise.all([fontReady.catch(() => {}), latestP]).then(([, latest]) => {
 
 // coming back to the game later (phones keep tabs open for days): look for a newer build
 async function recheck() {
-  if (sinceLastCheck() < 60000) return;
+  if (FLASH || sinceLastCheck() < 60000) return;
   const l = await fetchLatest();
   if (!isNewer(l)) return;
   if (!isBusy() && currentScreen() === 'home' && !alreadyTried(l)) reloadTo(l);

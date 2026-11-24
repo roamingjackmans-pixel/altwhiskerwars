@@ -96,6 +96,58 @@ Open http://localhost:8080. To test online play by yourself, open a second brows
 | Polish | Procedural art, synthesized music & SFX, spell VFX, screen shake, keyboard shortcuts |
 | Phones | Own layout, on by default on phones: the field stands up in portrait (your base at the bottom), zooms onto the buildings, big tap zones, thumb dock (send %, 🐾 ALL, spells), compact upgrade bar, hold-to-read spells, vibration, optional full screen battles on Android (off unless you turn it on in Settings), screen stays awake, back button opens the battle menu. Settings → Battle layout overrides it. Settings → 📲 Download app installs it on the home screen or desktop (the browser's install prompt in Chrome, Edge and Android; step-by-step help on iPhone, iPad, Safari and Firefox) |
 
+## FlashGames mode
+
+[FlashGames](https://josephjackman.com/games/flashgames/) is a daily 15-minute speedrun of one of the owner's games
+with 2-3 crazy modifiers; everyone plays the same seeded run that day. Its rules are the FlashGames repo's
+`docs/PROTOCOL.md`; this game's side is `public/flash.json` (what the FlashGames server reads), `public/flash-run.js`
+(the FlashRun SDK, copied in unchanged), `public/shared/flash.js` (modifiers, battle setup, score) and `public/js/flash.js`
+(the run in the browser).
+
+Opened with `?flash=…`, the game skips every menu, tutorial, sign-in and friends and plays the campaign from level 1
+in order. The run's hero comes from the day's seed (one hero for the whole run, or a new one each level with Hero
+Roulette) with a fresh player's level-1 skills. The computer cat's dice are seeded too, so everyone faces the same
+rival. Win a level and the next starts after a short level card; lose (or give up from ☰) and the same level is
+played again: the lost time is the penalty. The battle stays still until FlashGames counts in and says go, and freezes
+with a final score card when the 15 minutes are up. A run uses a throwaway profile: fish, XP, unlocks, stars, furs
+and hats, achievements, match history, the daily gift and settings are never read or written. There is no pause (the
+clock keeps going) and no 15-minute timer of its own; the level, score and modifiers sit in a chip under the battle
+timer (tap it for what the modifiers do).
+
+| Id | Modifier | What it does |
+| --- | --- | --- |
+| `flood` | 🍼 Kitten Flood | Every building on the map starts with 20 extra cats, strays too. (not with Baby Boom) |
+| `zoomies` | ⚡ Double Zoomies | Every squad on the field runs twice as fast. (not with Fast Forward) |
+| `giants` | 🦣 Giant Cats | Your cats are giants: half as many, half the kittens, but each one fights like 2.5 cats. |
+| `harder` | 💪 Rival on Steroids | Every rival plays one difficulty harder, with stronger skills. |
+| `catnip` | 🌿 Bottomless Catnip | Your catnip bar is always full: skills only wait for their cooldowns. (not with Skill Drought) |
+| `maxed` | 🌟 Maxed Out | Every one of your skills is at level 5. |
+| `drought` | ⏳ Skill Drought | After anyone casts a skill, all their skills wait 60 seconds. (not with Bottomless Catnip) |
+| `fog` | 🌫️ Pea-Soup Fog | Fog everywhere: strays and rival squads far from your cats are hidden. |
+| `level3` | 🏗️ Fixer-Upper | Every building on the map starts at level 3. |
+| `roulette` | 🎲 Hero Roulette | You get a different random hero for every level. |
+| `onelife` | 💀 One Life | Lose a single level and the run is over. |
+| `turbo` | ⏩ Fast Forward | Battles run 1.5× faster: kittens, catnip, cooldowns, squads and the computer. (not with Double Zoomies) |
+| `hype` | ⭐ Hype Train | You start every battle at full Purr Power (5 stars). Keep busy or it drains away. |
+| `towers` | 🗼 Tower Town | Every stray building is a Scratch Tower that shoots at everyone. |
+| `boom` | 🐣 Baby Boom | Every building makes kittens three times as fast. (not with Kitten Flood) |
+| `sudden` | ⏱️ Sudden Death | Each battle lasts only 3 minutes, then the biggest army wins. |
+
+A day gets 2 or 3 of them. **Score** (a whole number that only goes up):
+
+- each level won: **1,000 + 100 × the level number** (level 1: 1,100 · level 24: 3,400);
+- **250 per campaign star** for it (★ win · ★★ in under 5 minutes of battle · ★★★ also without losing a building);
+- **+5 per second under 5:00** the level took, in real time from its first try (retries count);
+- **10 per building captured**, lost tries included;
+- beating all 24 levels ends the run with **5,000 + 20 per second left**.
+
+`flash.json` caps a score at 500,000 (a sanity cap). The battle rules behind the modifiers (`rules.speed`, `rules.prod`,
+`rules.skillGap`, `rules.seat` in `game.js`) and the hooks in `match.js` (`setup`, `aiRng`, `simSpeed`, `viewFilter`,
+`onOver`, `endDelay`, `flash`) are only ever set by a run, so normal battles and online play don't change.
+`node tools/flashtest.mjs` checks `flash.json` against the game, each modifier, the seeding and the score, and plays every
+modifier alone and every allowed pair and triple. To try a run, make a code with the FlashGames repo's
+`node sdk/make-flash-url.mjs fog,towers 12345 120` and open `http://localhost:8080/?flash=…` (it starts a second later).
+
 ## How online play works
 
 The person who creates the room is the **host**: their browser runs the game simulation and streams
@@ -154,12 +206,13 @@ node tools/maptest.mjs ridge  # ...and draws the named map(s) as text
 node tools/balance.mjs        # round-robin hero win rates (both sides Hard AI)
 node tools/probe.mjs whirl    # one hero vs everyone (add a spell id to disable it)
 node tools/skilltest.mjs      # casts every hero's every skill in a live battle
-node tools/relaytest.mjs      # tests the WebSocket relay with a host and 3 guests (server must be running)
+node tools/relaytest.mjs      # tests the WebSocket relay with a host and 4 guests (server must be running)
 node tools/rejointest.mjs     # tests reconnecting into a room (server must be running)
 node tools/lobbytest.mjs      # tests the 2-5 player lobby/match message protocol in memory
 node tools/seats.mjs          # 3-5 player maps: road length between bases, strays each seat reaches first, how close seats touch
 node tools/seatsim.mjs tripass 900  # does a map favour a seat? same hero and AI on every seat, many games
 node tools/mapcheck.mjs my-map.mjs 150  # try a new map from its own file (default export) before adding it: problems, drawing, seats, sims
+node tools/flashtest.mjs      # FlashGames mode: flash.json, every modifier, seeding, score, every allowed modifier combination
 ```
 
 Add `?p2p` to the page URL to force peer-to-peer mode even when the server is available.
@@ -171,11 +224,13 @@ and `public/dev/maps.html` shows every map's real background (also stood up the 
 ```
 public/            the game (deploy this folder for static hosting)
   index.html, config.js, css/style.css
-  shared/          data.js (heroes, skills, Purr Power, buildings, maps), game.js (simulation), ai.js, nav.js (terrain + roads)
-  js/              main, ui (menus), match (game loop/input), tutorial, render, hud, art, audio, net, online, profile
+  flash.json, flash-run.js   FlashGames mode: the modifier list for the FlashGames server, and its SDK (unchanged copy)
+  shared/          data.js (heroes, skills, Purr Power, buildings, maps), game.js (simulation), ai.js, nav.js (terrain + roads), flash.js (FlashGames rules)
+  js/              main, ui (menus), match (game loop/input), tutorial, render, hud, art, audio, net, online, profile, flash (FlashGames run)
   vendor/          peerjs.min.js
 server/index.js    static file server + WebSocket room relay
 tools/             headless tests
 ```
 
 Progress (coins, unlocks, skill levels, stats) is saved in each player's browser (localStorage, key `altwhiskerwars.profile.v1`).
+A FlashGames run never reads or writes it.

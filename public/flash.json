@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "id": "altwhiskerwars",
+  "name": "Alt Whisker Wars",
+  "tagline": "Real-time alley-cat turf wars with hidden armies and street magic",
+  "goal": "Beat as many of the 24 campaign rivals as you can in 15 minutes. Lose a level and you play it again.",
+  "scoring": "1,000 + 100 × the level number for each level won, 250 per campaign star (★ win · ★★ under 5 min · ★★★ no building lost), +5 per second under 5:00 a level took (retries count), 10 per building captured, and 5,000 + 20 per second left for beating all 24.",
+  "maxScore": 500000,
+  "pick": [2, 3],
+  "modifiers": [
+    {
+      "id": "flood",
+      "name": "Kitten Flood",
+      "text": "Every building on the map starts with 20 extra cats, strays too.",
+      "excludes": ["boom"]
+    },
+    {
+      "id": "zoomies",
+      "name": "Double Zoomies",
+      "text": "Every squad on the field runs twice as fast.",
+      "excludes": ["turbo"]
+    },
+    {
+      "id": "giants",
+      "name": "Giant Cats",
+      "text": "Your cats are giants: half as many, half the kittens, but each one fights like 2.5 cats."
+    },
+    {
+      "id": "harder",
+      "name": "Rival on Steroids",
+      "text": "Every rival plays one difficulty harder, with stronger skills."
+    },
+    {
+      "id": "catnip",
+      "name": "Bottomless Catnip",
+      "text": "Your catnip bar is always full: skills only wait for their cooldowns.",
+      "excludes": ["drought"]
+    },
+    {
+      "id": "maxed",
+      "name": "Maxed Out",
+      "text": "Every one of your skills is at level 5."
+    },
+    {
+      "id": "drought",
+      "name": "Skill Drought",
+      "text": "After anyone casts a skill, all their skills wait 60 seconds.",
+      "excludes": ["catnip"]
+    },
+    {
+      "id": "fog",
+      "name": "Pea-Soup Fog",
+      "text": "Fog everywhere: strays and rival squads far from your cats are hidden."
+    },
+    {
+      "id": "level3",
+      "name": "Fixer-Upper",
+      "text": "Every building on the map starts at level 3."
+    },
+    {
+      "id": "roulette",
+      "name": "Hero Roulette",
+      "text": "You get a different random hero for every level."
+    },
+    {
+      "id": "onelife",
+      "name": "One Life",
+      "text": "Lose a single level and the run is over."
+    },
+    {
+      "id": "turbo",
+      "name": "Fast Forward",
+      "text": "Battles run 1.5× faster: kittens, catnip, cooldowns, squads and the computer.",
+      "excludes": ["zoomies"]
+    },
+    {
+      "id": "hype",
+      "name": "Hype Train",
+      "text": "You start every battle at full Purr Power (5 stars). Keep busy or it drains away."
+    },
+    {
+      "id": "towers",
+      "name": "Tower Town",
+      "text": "Every stray building is a Scratch Tower that shoots at everyone."
+    },
+    {
+      "id": "boom",
+      "name": "Baby Boom",
+      "text": "Every building makes kittens three times as fast.",
+      "excludes": ["flood"]
+    },
+    {
+      "id": "sudden",
+      "name": "Sudden Death",
+      "text": "Each battle lasts only 3 minutes, then the biggest army wins."
+    }
+  ]
+}

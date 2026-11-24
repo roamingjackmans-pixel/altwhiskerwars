@@ -133,6 +133,11 @@ export class Game {
   enemiesOf(i) { return this.players.filter(p => p.idx !== i && p.alive).map(p => p.idx); }
   /** what a building is doing right now: a Pop-up Tower or a Fortress counts as a tower */
   btype(b) { return this.fx(b, 'popup') || this.fx(b, 'fort') ? 'tower' : b.type; }
+  /**
+   * FlashGames modifiers for one seat (rules.seat[i] = { atk, def, prod, fullCatnip }), or null. Normal battles never
+   * set rules.seat, rules.speed, rules.prod or rules.skillGap, so none of these change them.
+   */
+  seatRule(i) { return (i >= 0 && this.rules.seat && this.rules.seat[i]) || null; }
   /** level it shoots at (a Pop-up Tower is capped by the skill, a Fortress is a top-level tower) */
   shootLevel(b) {
     if (this.fx(b, 'fort')) return BUILDINGS.tower.maxLevel;
@@ -153,6 +158,7 @@ export class Game {
     const sh = this.fxp(b, 'shrink'); if (sh) d *= sh.atk;
     // Rage Totem: an extra forge for buildings in its area
     if (b.owner >= 0) { const z = this.inZone('totem', b.x, b.y, q => q.o === b.owner); if (z) d *= z.atk; }
+    const sr = this.seatRule(b.owner); if (sr && sr.def) d *= sr.def;
     return d;
   }
   stars(i) {
@@ -175,6 +181,7 @@ export class Game {
     let a = (1 + this.forgeBonus(i)) * (1 + this.stars(i) * PURR.atk);
     if (squad && squad.atkMul) a *= squad.atkMul;
     if (squad && squad.totem) a *= squad.totem;
+    const sr = this.seatRule(i); if (sr && sr.atk) a *= sr.atk;
     return a;
   }
   inZone(kind, x, y, pred) {
@@ -198,6 +205,7 @@ export class Game {
       }
     }
     if (this.rules.zoomies) v *= 1.5;
+    if (this.rules.speed) v *= this.rules.speed;
     return v;
   }
   /** Gust: faster walking with the wind, slower against it (only inside the wind's lane) */
@@ -521,6 +529,9 @@ export class Game {
     if (sp.stolen) p.stolen = null;
     else p.cds[slot] = sp.cd;
     p.gcd = 0.8;
+    // FlashGames "Skill Drought": after any skill, every skill waits this long
+    const gap = this.rules.skillGap;
+    if (gap > 0) { for (let k = 0; k < p.cds.length; k++) p.cds[k] = Math.max(p.cds[k], gap); p.gcd = gap; }
     p.stats.spells++;
     if (sp.id !== 'steal') p.lastCast = { id: sp.id, lv: sp.level, t: this.time };
     this.emit({ k: 'spell', o: i, id: sp.id, fx: sp.fx, x: r1(x || 0), y: r1(y || 0), b: b ? b.id : -1, r: sp.r || 0, res: res != null ? String(res) : undefined, lv: sp.level });
@@ -1499,6 +1510,8 @@ export class Game {
     for (const p of this.players) {
       if (!p.alive) continue;
       p.catnip = Math.min(MAX_CATNIP, p.catnip + this.catnipRegen(p.idx) * dt);
+      const sr = this.seatRule(p.idx);
+      if (sr && sr.fullCatnip) p.catnip = MAX_CATNIP;
       for (let k = 0; k < p.cds.length; k++) if (p.cds[k] > 0) p.cds[k] = Math.max(0, p.cds[k] - dt);
       if (p.gcd > 0) p.gcd = Math.max(0, p.gcd - dt);
       // sitting still drains Purr Power, and the higher it is the sooner and faster it goes
@@ -1538,6 +1551,8 @@ export class Game {
         const stopped = this.fx(b, 'frozen');
         rate *= 1 + owner.bonusProd;
         if (this.rules.boom) rate *= 1.5;
+        if (this.rules.prod) rate *= this.rules.prod;
+        const osr = this.seatRule(b.owner); if (osr && osr.prod) rate *= osr.prod;
         const kb = this.fxp(b, 'kboom'); if (kb) rate *= kb.boost;
         if (plague) rate *= plague.prod;
         for (const z of this.zones) if (z.k === 'spy' && z.o !== b.owner && dist(b, z.x, z.y) <= z.r) rate *= z.prod;

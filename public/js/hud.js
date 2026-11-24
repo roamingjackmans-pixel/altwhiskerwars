@@ -654,9 +654,11 @@ export class Hud {
     const canPause = this.m.canPause;
     this.m.setPaused(true);
     const st = profile().settings;
+    // a FlashGames run: the clock never stops, and giving up a level replays it (or ends the run: One Life)
+    const flash = this.m.opts.flash;
     p.innerHTML = `<div class="pause-card">
       <h2>${canPause ? '⏸ Paused' : '☰ Menu'}</h2>
-      ${canPause ? '' : '<p class="muted">Online matches keep running!</p>'}
+      ${canPause ? '' : `<p class="muted">${flash ? 'The FlashGames clock keeps running!' : 'Online matches keep running!'}</p>`}
       <button class="btn primary p-resume">Resume</button>
       <div class="row"><button class="btn p-music">${st.music > 0 ? '🎵 Music: on' : '🎵 Music: off'}</button><button class="btn p-sound">${audio.muted ? '🔇 Sound: off' : '🔊 Sound: on'}</button></div>
       <div class="help-mini">${this.phone ? `
@@ -673,7 +675,7 @@ export class Hud {
         <div>Enemy cat counts are hidden (<b>?</b>). Only some heroes have a skill that shows them</div>`}
       </div>
       ${inFullscreen() ? '<button class="btn p-exitfs">⛶ Exit full screen<small>brings back your phone&#39;s Home and Back buttons</small></button>' : ''}
-      <button class="btn danger p-surrender">🏳️ Surrender</button>
+      <button class="btn danger p-surrender">${flash ? flash.giveUp : '🏳️ Surrender'}</button>
     </div>`;
     p.classList.remove('hidden');
     const close = () => { p.classList.add('hidden'); this.m.setPaused(false); };

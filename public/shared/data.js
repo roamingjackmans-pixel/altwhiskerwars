@@ -1968,6 +1968,18 @@ export const AI_LEVELS = {
 };
 /** how hard each level is, easiest first (beating a level counts as beating every one below it) */
 export const AI_RANK = Object.keys(AI_LEVELS);
+/** computer cats get stronger skills on harder settings (and the campaign's boss levels) */
+export const AI_SKILL_LV = { easy: 1, normal: 2, hard: 3, insane: 4, brutal: 5, mythic: 5, apex: 5 };
+export function aiSkills(heroId, ai, boss = false) {
+  const h = heroById(heroId);
+  const base = AI_SKILL_LV[ai] || 1;
+  const lv = Math.min(SKILL_MAX, base + (boss ? 1 : 0));
+  return h ? Object.fromEntries(h.spells.map(s => [s.id, lv])) : {};
+}
+/** a map by id, as a fresh copy to battle on ('random' makes one from the seed) */
+export function resolveMap(id, seed) {
+  return id === 'random' ? randomMap(seed >>> 0) : structuredClone(MAP_BY_ID[id] || MAPS[0]);
+}
 
 // ---------------- Campaign ----------------
 // One level for every hero, getting harder as you go. Every two-player map is used once; the five 'random' levels

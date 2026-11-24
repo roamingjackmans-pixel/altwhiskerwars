@@ -86,9 +86,11 @@ export class Match {
 
     if (this.role !== 'guest') {
       this.game = new Game(opts.cfg);
+      // (FlashGames runs: setup tweaks the fresh battle, aiRng seeds each computer cat's dice)
+      if (opts.setup) opts.setup(this.game);
       this.info = this.game.staticInfo();
       this.ais = [];
-      this.game.players.forEach((p, i) => { if (p.ai) this.ais.push(new AI(this.game, i, p.ai)); });
+      this.game.players.forEach((p, i) => { if (p.ai) this.ais.push(new AI(this.game, i, p.ai, opts.aiRng ? opts.aiRng(i) : undefined)); });
       this.full = this.game.snapshot();
       this.interp.push(this.viewOf(this.full));
     } else {
@@ -194,7 +196,8 @@ export class Match {
     this.metro = makeMetronome(25, () => {
       const now = performance.now();
       if (this.paused || this.hold || this.hostAway) { last = now; return; }
-      acc += Math.min(1.5, (now - last) / 1000);
+      // (simSpeed: a FlashGames modifier runs the whole battle faster)
+      acc += Math.min(1.5, (now - last) / 1000) * (this.opts.simSpeed || 1);
       last = now;
       let steps = 0;
       while (acc >= TICK && steps < 30) {
@@ -218,7 +221,11 @@ export class Match {
     }
   }
   /** What this player may see: other players' building counts are hidden (unless a Spy Eye / Food Poisoning of theirs shows them). */
-  viewOf(snap) { return this.role !== 'guest' && this.me >= 0 ? maskSnap(snap, this.me) : snap; }
+  viewOf(snap) {
+    const v = this.role !== 'guest' && this.me >= 0 ? maskSnap(snap, this.me) : snap;
+    // (a FlashGames modifier can hide more, e.g. fog over strays and far-off rival squads)
+    return this.opts.viewFilter ? this.opts.viewFilter(v, this) : v;
+  }
   publish(snap, force) {
     this.full = snap;
     this.interp.push(this.viewOf(snap));
@@ -243,7 +250,8 @@ export class Match {
     if (this.hud) this.hud.destroy();
   }
 
-  get canPause() { return this.role === 'local'; }
+  // (a FlashGames run never pauses: its clock keeps going anyway)
+  get canPause() { return this.role === 'local' && !this.opts.flash; }
   setPaused(v) { if (this.canPause) this.paused = !!v; }
   netPause(v) { this.paused = !!v; }
   /** host: my app was covered, so the battle (which runs here) waits for everyone until I'm back */
@@ -259,7 +267,7 @@ export class Match {
   }
 
   sendCmd(c) {
-    if (this.over) return;
+    if (this.over || this.locked) return;
     if (this.role === 'guest') this.opts.send && this.opts.send({ type: 'cmd', c });
     else this.game.command(this.me, c);
   }
@@ -407,11 +415,14 @@ export class Match {
     audio.music(null);
     audio.play(win ? 'victory' : draw ? 'coin' : 'defeat');
     this.hud.banner(win ? 'VICTORY!' : draw ? 'DRAW!' : 'DEFEAT', win ? 'win' : draw ? 'draw' : 'lose', over.why);
+    const result = () => ({ win, draw, winner: over.w, why: over.why, stats: over.stats, time: over.time ?? Math.round(this.view ? this.view.t : 0), me: this.me, info: this.info });
+    // (FlashGames counts a won level the moment it is won, then moves on sooner)
+    if (this.opts.onOver) this.opts.onOver(result());
     setTimeout(() => {
       if (this.ended) return;
       this.ended = true;
-      this.opts.onEnd && this.opts.onEnd({ win, draw, winner: over.w, why: over.why, stats: over.stats, time: over.time ?? Math.round(this.view ? this.view.t : 0), me: this.me, info: this.info });
-    }, 2600);
+      this.opts.onEnd && this.opts.onEnd(result());
+    }, this.opts.endDelay ?? 2600);
   }
 
   // ---------- helpers for UI ----------
@@ -441,12 +452,13 @@ export class Match {
     let forge = 0;
     for (const b of V.buildings) if (b.owner === this.me && b.type === 'forge' && !bfxHas(b, 'frozen') && !b.tlv) forge += BUILDINGS.forge.atkBonus[b.level - 1];
     const P = V.players[this.me];
-    return (1 + Math.min(0.6, forge)) * (1 + (P ? P.stars * PURR.atk : 0));
+    return (1 + Math.min(0.6, forge)) * (1 + (P ? P.stars * PURR.atk : 0)) * (this.seatRule(this.me).atk || 1);
   }
   estSpeed(V) {
     const P = V.players[this.me];
     let v = BASE_SPEED * (1 + (P ? P.stars * PURR.spd : 0));
     if (this.info.rules && this.info.rules.zoomies) v *= 1.5;
+    if (this.info.rules && this.info.rules.speed) v *= this.info.rules.speed;
     return v;
   }
   /** a building's defense as far as I can tell (its owner's Purr Power stars are public) */
@@ -454,8 +466,10 @@ export class Match {
     let d = BUILDINGS[b.tlv ? 'tower' : b.type].defense;
     if (b.owner >= 0 && V) { const P = V.players[b.owner]; if (P) d *= 1 + P.stars * PURR.def; }
     if (bfxHas(b, 'paper')) d *= 0.25;
-    return d;
+    return d * (this.seatRule(b.owner).def || 1);
   }
+  /** a FlashGames modifier on one seat ({} in every normal battle) */
+  seatRule(i) { const s = this.info.rules && this.info.rules.seat; return (i >= 0 && s && s[i]) || {}; }
   refreshUI(V) {
     const ui = this.ui;
     ui.prediction = null;

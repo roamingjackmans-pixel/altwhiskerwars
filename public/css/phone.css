@@ -195,3 +195,9 @@ html.phone .lobby-bar { padding-bottom: calc(env(safe-area-inset-bottom) + 10px)
   .hud.phone.landscape .spell.scout { height: 38px; }
   .hud.phone.landscape .ph-actions { top: calc(50% + 103px); }
 }
+
+/* FlashGames run: the score chip hangs under the slim top bar */
+.hud.phone .ph-top .flash-chip { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 11px; padding: 1px 8px; gap: 6px; }
+html.phone .fi-mods { font-size: 12.5px; }
+html.phone .fi-card { padding: 12px 14px; }
+.hud.phone.flash-run .toasts { top: calc(env(safe-area-inset-top) + 72px); }
