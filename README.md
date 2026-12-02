@@ -98,7 +98,7 @@ Open http://localhost:8080. To test online play by yourself, open a second brows
 
 ## FlashGames mode
 
-[FlashGames](https://josephjackman.com/games/flashgames/) is a daily 15-minute speedrun of one of the owner's games
+[FlashGames](https://josephjackman.com/games/flashgames/) is a daily speedrun (a 15-minute run and a 5-minute run) of the owner's games
 with 2-3 crazy modifiers; everyone plays the same seeded run that day. Its rules are the FlashGames repo's
 `docs/PROTOCOL.md`; this game's side is `public/flash.json` (what the FlashGames server reads), `public/flash-run.js`
 (the FlashRun SDK, copied in unchanged), `public/shared/flash.js` (modifiers, battle setup, score) and `public/js/flash.js`
@@ -109,9 +109,9 @@ in order. The run's hero comes from the day's seed (one hero for the whole run, 
 Roulette) with a fresh player's level-1 skills. The computer cat's dice are seeded too, so everyone faces the same
 rival. Win a level and the next starts after a short level card; lose (or give up from ☰) and the same level is
 played again: the lost time is the penalty. The battle stays still until FlashGames counts in and says go, and freezes
-with a final score card when the 15 minutes are up. A run uses a throwaway profile: fish, XP, unlocks, stars, furs
+with a final score card when the run's time is up. A run uses a throwaway profile: fish, XP, unlocks, stars, furs
 and hats, achievements, match history, the daily gift and settings are never read or written. There is no pause (the
-clock keeps going) and no 15-minute timer of its own; the level, score and modifiers sit in a chip under the battle
+clock keeps going) and no run timer of its own; the level, score and modifiers sit in a chip under the battle
 timer (tap it for what the modifiers do).
 
 | Id | Modifier | What it does |

@@ -3,7 +3,7 @@
   "id": "altwhiskerwars",
   "name": "Alt Whisker Wars",
   "tagline": "Real-time alley-cat turf wars with hidden armies and street magic",
-  "goal": "Beat as many of the 24 campaign rivals as you can in 15 minutes. Lose a level and you play it again.",
+  "goal": "Beat as many of the 24 campaign rivals as you can before time runs out. Lose a level and you play it again.",
   "scoring": "1,000 + 100 × the level number for each level won, 250 per campaign star (★ win · ★★ under 5 min · ★★★ no building lost), +5 per second under 5:00 a level took (retries count), 10 per building captured, and 5,000 + 20 per second left for beating all 24.",
   "maxScore": 500000,
   "pick": [2, 3],

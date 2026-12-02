@@ -1,4 +1,4 @@
-// FlashGames mode: the daily 15-minute speedrun at josephjackman.com/games/flashgames/ (protocol: the FlashGames
+// FlashGames mode: the daily speedrun (15 or 5 minutes) at josephjackman.com/games/flashgames/ (protocol: the FlashGames
 // repo's docs/PROTOCOL.md). A run plays the campaign from level 1 in order with the day's modifiers.
 // This file is the rules of a run, with no DOM: the modifiers, how each battle is set up, and the score.
 // The browser side is js/flash.js; tools/flashtest.mjs tests this file; public/flash.json lists the same modifiers.

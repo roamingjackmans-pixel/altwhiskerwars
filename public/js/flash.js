@@ -1,7 +1,7 @@
 // FlashGames mode: opened with ?flash=… (see flash-run.js and ../shared/flash.js), the game skips every menu and
 // plays the campaign from level 1 with the day's modifiers, in a throwaway profile (profile.js never touches the
 // real save in a run). Winning a level goes straight on to the next; losing plays it again (One Life: the run is
-// over). The 15-minute clock belongs to FlashGames: FlashRun.ready() starts it, FlashRun.onEnd() freezes the battle.
+// over). The run's clock (15 or 5 minutes) belongs to FlashGames: FlashRun.ready() starts it, FlashRun.onEnd() freezes the battle.
 import { CAMPAIGN, heroById, AI_LEVELS } from '../shared/data.js';
 import { FLASH_MOD_BY_ID, flashBattle, fogSnap, newRun, runScore, runDetail, levelStars, levelPoints, finishBonus } from '../shared/flash.js';
 import { Match } from './match.js';
